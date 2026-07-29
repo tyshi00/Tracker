@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -200,17 +202,18 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        LightText(
-                            text = "Invert colors",
-                            variant = LightTextVariant.Copy,
-                            modifier = Modifier.weight(1f),
-                        )
                         // TOGGLE_ON's artwork has its knob on the left; TOGGLE_OFF's
                         // knob is on the right. The screen is black (dark theme) when
                         // invertColors is false, so the knob should sit on the left
                         // in that state — i.e. show TOGGLE_ON when NOT inverted.
                         LightIcon(
                             icon = if (state.invertColors) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
+                        LightText(
+                            text = "Invert colors",
+                            variant = LightTextVariant.Copy,
+                            modifier = Modifier.weight(1f),
                         )
                     }
 
@@ -226,13 +229,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.waterTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track water",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.waterTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -266,13 +270,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.movementTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track movement",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.movementTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -350,13 +355,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.sleepTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track sleep",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.sleepTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -369,13 +375,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.moodTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track mood",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.moodTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -389,13 +396,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.weightTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track weight",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.weightTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -409,13 +417,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.cycleTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track menstrual cycle",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.cycleTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -429,13 +438,14 @@ class SettingsScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.notesTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track notes",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.notesTrackingEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 

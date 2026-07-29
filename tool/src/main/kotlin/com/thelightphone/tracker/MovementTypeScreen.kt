@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -134,13 +136,14 @@ class MovementTypeScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.stepsEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Steps",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.stepsEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -151,13 +154,14 @@ class MovementTypeScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.lapsEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Laps",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.lapsEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -168,13 +172,14 @@ class MovementTypeScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.distanceEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Distance",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.distanceEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
 
@@ -185,13 +190,14 @@ class MovementTypeScreen(
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        LightIcon(
+                            icon = if (state.timeEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
+                        )
+                        Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Time",
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
-                        )
-                        LightIcon(
-                            icon = if (state.timeEnabled) LightIcons.TOGGLE_OFF else LightIcons.TOGGLE_ON,
                         )
                     }
                 }
