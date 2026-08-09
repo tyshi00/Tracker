@@ -320,7 +320,6 @@ class SettingsScreen(
                                     lighten = true,
                                 )
                             }
-                            LightIcon(icon = LightIcons.ARROW_RIGHT)
                         }
 
                         // Movement Type — which of Steps/Laps/Distance/Time
@@ -344,7 +343,6 @@ class SettingsScreen(
                                 variant = LightTextVariant.Copy,
                                 modifier = Modifier.weight(1f),
                             )
-                            LightIcon(icon = LightIcons.ARROW_RIGHT)
                         }
                     }
 
@@ -466,7 +464,6 @@ class SettingsScreen(
                             variant = LightTextVariant.Copy,
                             modifier = Modifier.weight(1f),
                         )
-                        LightIcon(icon = LightIcons.ARROW_RIGHT)
                     }
 
                     // Reset all data

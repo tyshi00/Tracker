@@ -148,7 +148,6 @@ class UnitsAndFormatsScreen(
                                 lighten = true,
                             )
                         }
-                        LightIcon(icon = LightIcons.ARROW_RIGHT)
                     }
 
                     Row(
@@ -176,7 +175,6 @@ class UnitsAndFormatsScreen(
                                 lighten = true,
                             )
                         }
-                        LightIcon(icon = LightIcons.ARROW_RIGHT)
                     }
 
                     Row(
@@ -204,7 +202,6 @@ class UnitsAndFormatsScreen(
                                 lighten = true,
                             )
                         }
-                        LightIcon(icon = LightIcons.ARROW_RIGHT)
                     }
 
                     Row(
@@ -232,7 +229,6 @@ class UnitsAndFormatsScreen(
                                 lighten = true,
                             )
                         }
-                        LightIcon(icon = LightIcons.ARROW_RIGHT)
                     }
                 }
 

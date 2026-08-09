@@ -1,8 +1,8 @@
 [tool]
 id = "com.thelightphone.tracker"
 label = "Tracker"
-versionCode = 40
-versionName = "2.5.1"
+versionCode = 41
+versionName = "2.5.2"
 permissions = []
 # change if you run this on an LP3!
 # serverPackage = "com.lightos"
