@@ -323,7 +323,6 @@ class SleepScreen(
                         .padding(horizontal = 1f.gridUnitsAsDp()),
                     scrollState = scrollState,
                 ) {
-                    LightText(text = "Sleep", variant = LightTextVariant.Detail)
                     if (state.editingId != null) {
                         Spacer(modifier = Modifier.height(0.25f.gridUnitsAsDp()))
                         LightText(
@@ -335,7 +334,7 @@ class SleepScreen(
                     Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
 
                     LightTextField(
-                        label = "Date",
+                        label = "Went to sleep at...",
                         value = dateLabel(state.sleepDate),
                         placeholder = "",
                         onClick = {
@@ -398,11 +397,9 @@ class SleepScreen(
 
                     Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
 
-                    LightText(text = "Wake", variant = LightTextVariant.Detail)
-                    Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
 
                     LightTextField(
-                        label = "Date",
+                        label = "Woke up at...",
                         value = dateLabel(state.wakeDate),
                         placeholder = "",
                         onClick = {

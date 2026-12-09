@@ -13,7 +13,7 @@ import com.thelightphone.sdk.ui.LightTextInputEditor
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
 import com.thelightphone.sdk.ui.LightThemeTokens
-import com.thelightphone.lp3Keyboard.ui.NumberLayout
+import com.thelightphone.lp3Keyboard.ui.layout.EnShared
 import java.util.UUID
 
 class NumberEditorScreen(
@@ -45,7 +45,8 @@ class NumberEditorScreen(
                 onBack = { goBack(null) },
                 submitLabel = "DONE",
                 editorKey = editorInstanceKey,
-                initialLayout = NumberLayout,
+                initialLayout = EnShared.NumberLayout,
+                autoCapitalize = false,
                 modifier = Modifier.background(LightThemeTokens.colors.background),
             )
         }

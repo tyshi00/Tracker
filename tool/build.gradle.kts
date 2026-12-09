@@ -58,6 +58,7 @@ dependencies {
     implementation(project(":sdk:client"))
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.kotlin.test)
 }

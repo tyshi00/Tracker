@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -164,20 +164,11 @@ class CycleHistoryScreen(
                         state.entries.forEachIndexed { index, item ->
                             CycleHistoryRow(
                                 item = item,
+                                onMoodClick = {
+                                    navigateTo(screenFactory = { MoodHistoryScreen(it, repo) })
+                                },
                                 onClick = {
-                                    navigateTo(
-                                        screenFactory = {
-                                            ConfirmResetScreen(
-                                                it,
-                                                "Delete this cycle entry?",
-                                                title = "Confirm deletion",
-                                                confirmLabel = "DELETE",
-                                            )
-                                        },
-                                        resultCallback = { confirmed ->
-                                            if (confirmed == true) viewModel.deleteEntry(item.id)
-                                        },
-                                    )
+                                    navigateTo(screenFactory = { CycleEditScreen(it, repo, item.id) })
                                 },
                             )
                             if (index != state.entries.lastIndex) {
@@ -194,11 +185,11 @@ class CycleHistoryScreen(
 }
 
 @Composable
-private fun CycleHistoryRow(item: CycleHistoryItem, onClick: () -> Unit) {
+private fun CycleHistoryRow(item: CycleHistoryItem, onMoodClick: () -> Unit, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .lightClickable(onClick = onClick),
     ) {
         LightText(
             text = item.dateRangeDisplay,
@@ -206,11 +197,7 @@ private fun CycleHistoryRow(item: CycleHistoryItem, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(0.25f.gridUnitsAsDp()))
         if (item.showMoodTrackerHint) {
-            LightText(
-                text = "Mood: See Mood history",
-                variant = LightTextVariant.Fine,
-                lighten = true,
-            )
+            MoodHintLink(onClick = onMoodClick)
         }
         if (item.dailyEntries.isEmpty()) {
             LightText(
@@ -221,7 +208,7 @@ private fun CycleHistoryRow(item: CycleHistoryItem, onClick: () -> Unit) {
         } else {
             item.dailyEntries.forEach { day ->
                 LightText(
-                    text = "  ${day.dateDisplay}: ${day.flowLabel} flow, ${day.energyLabel} energy, ${day.moodLabel} mood",
+                    text = "  ${day.dateDisplay}: ${dayDetail(day)}",
                     variant = LightTextVariant.Fine,
                     lighten = true,
                 )
@@ -230,3 +217,13 @@ private fun CycleHistoryRow(item: CycleHistoryItem, onClick: () -> Unit) {
     }
 }
 
+
+/** Only the fields that were logged for the day, e.g. "Light flow, Mid-high energy". */
+fun dayDetail(day: CycleDailyDisplay): String {
+    val parts = buildList {
+        if (day.flowLabel != "Not set") add("${day.flowLabel} flow")
+        if (day.energyLabel != "Not set") add("${day.energyLabel} energy")
+        if (day.moodLabel != "Not set") add("${day.moodLabel} mood")
+    }
+    return if (parts.isEmpty()) "Nothing logged" else parts.joinToString(", ")
+}

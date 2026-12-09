@@ -12,13 +12,17 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import com.thelightphone.sdk.ContextLightVibrator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -34,10 +38,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thelightphone.lp3Keyboard.ui.*
+import com.thelightphone.lp3Keyboard.ui.layout.EnQwerty
+import com.thelightphone.lp3Keyboard.ui.layout.Layout
+import com.thelightphone.lp3Keyboard.ui.viewmodel.EnBaseViewModel
+import com.thelightphone.lp3Keyboard.ui.viewmodel.Lp3KeyboardViewModel
+import com.thelightphone.lp3Keyboard.ui.viewmodel.Lp3RepeatableKeyboardCallback
+import com.thelightphone.lp3Keyboard.ui.viewmodel.TextFieldKeyboardCallback
+import com.thelightphone.lp3Keyboard.ui.viewmodel.defaultEmojis
 import com.thelightphone.sdk.ui.keyboard.LightEmbeddedLp3Keyboard
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import com.thelightphone.sdk.ui.keyboard.TextInputKeyboardCallback
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -54,15 +64,39 @@ fun LightTextInputEditor(
     submitIcon: LightIconConfiguration? = null,
     showBackButton: Boolean = true,
     editorKey: Any = title,
-    initialLayout: Layout = LowerCaseLayout,
+    initialLayout: Layout = EnQwerty.LowerCaseLayout,
     showUnderline: Boolean = true,
+    singleLine: Boolean = false,
+    autoCapitalize: Boolean = true,
 ) {
-    val keyboardCallback = remember(state) { TextInputKeyboardCallback(state) }
+    val currentOnSubmit by rememberUpdatedState(onSubmit)
+    val hapticsEnabled = LocalHapticsEnabled.current
+    val context = LocalContext.current
+    val currentOnHaptic by rememberUpdatedState {
+        if (hapticsEnabled) ContextLightVibrator(context).click()
+    }
+    // the keyboard view model takes the callback, so the callback reaches it through this
+    val capsTarget = remember { mutableStateOf<Lp3KeyboardViewModel<*>?>(null) }
+    val keyboardCallback = remember(state, singleLine, autoCapitalize) {
+        TextFieldKeyboardCallback(
+            state = state,
+            singleLine = singleLine,
+            onReturn = { currentOnSubmit(state.text) },
+            onHaptic = { currentOnHaptic() },
+            onCapsModeChange = if (autoCapitalize) { caps -> capsTarget.value?.setCapsMode(caps) } else null,
+        )
+    }
 
-    val keyboardViewModel: Lp3KeyboardViewModel = viewModel<DefaultLp3KeyboardViewModel>(
+    val keyboardViewModel: Lp3KeyboardViewModel<*> = viewModel<TrackerKeyboardViewModel>(
         key = "LightTextInputEditor-$editorKey",
         factory = factory(keyboardCallback, keyboardOptionsFlow, initialLayout),
     )
+    capsTarget.value = keyboardViewModel
+    // the callback updates caps as the user types; this covers the initial text and the user
+    // moving the cursor by touching the text, which doesn't go through the callback
+    LaunchedEffect(keyboardCallback) {
+        snapshotFlow { state.selection to state.text.toString() }.collect { keyboardCallback.updateCapsMode() }
+    }
 
     LightTextInputEditor(
         title,
@@ -91,7 +125,7 @@ fun LightTextInputEditor(
     state: TextFieldState,
     onSubmit: (CharSequence) -> Unit,
     onBack: () -> Unit,
-    viewModel: Lp3KeyboardViewModel,
+    viewModel: Lp3KeyboardViewModel<*>,
     modifier: Modifier = Modifier,
     submitLabel: String = "SUBMIT",
     submitIcon: LightIconConfiguration? = null,
@@ -206,46 +240,69 @@ fun LightTextInputEditor(
                 }
             }
 
-            LightEmbeddedLp3Keyboard(viewModel = viewModel)
-
-            LightBottomBar(
-                items = listOf(
-                    when (val icon = submitIcon) {
-                        null -> LightBarButton.Text(
-                            text = submitLabel,
-                            onClick = { onSubmit(state.text) },
-                        )
-                        else -> LightBarButton.LightIcon(
-                            icon = icon,
-                            onClick = { onSubmit(state.text) },
-                            contentDescription = submitLabel,
-                        )
-                    },
-                ),
+            // The bottom bar sits inside the keyboard's own area, as in the SDK.
+            val bottomBar = @Composable {
+                LightBottomBar(
+                    items = listOf(
+                        when (val icon = submitIcon) {
+                            null -> LightBarButton.Text(
+                                text = submitLabel,
+                                onClick = { onSubmit(state.text) },
+                            )
+                            else -> LightBarButton.LightIcon(
+                                icon = icon,
+                                onClick = { onSubmit(state.text) },
+                                contentDescription = submitLabel,
+                            )
+                        },
+                    ),
+                )
+            }
+            LightEmbeddedLp3Keyboard(
+                viewModel = viewModel,
+                additionalBottomHeight = 5f.gridUnitsAsDp(),
+                bottomBar = bottomBar,
             )
         }
     }
 }
 
+/**
+ * The library's English QWERTY view model, but with a settable starting layout (e.g. the number
+ * pad for [NumberEditorScreen]); EnQwertyLp3KeyboardViewModel always starts on lowercase letters.
+ */
+internal class TrackerKeyboardViewModel(
+    callback: Lp3RepeatableKeyboardCallback,
+    keyboardOptionsFlow: StateFlow<KeyboardOptions>,
+    initialLayout: Layout,
+    optionsForLayout: (Layout) -> LayoutOptions,
+) : EnBaseViewModel<Unit>(
+    passedCallback = callback,
+    swipeCallback = null,
+    optionsForLayout = optionsForLayout,
+    keyboardOptionsFlow = keyboardOptionsFlow,
+    initialLayout = initialLayout,
+    lowerCaseLayout = EnQwerty.LowerCaseLayout,
+    upperCaseLayout = EnQwerty.UpperCaseLayout,
+    capsLockedLayout = EnQwerty.CapsLockedLayout,
+)
+
 private fun factory(
     callback: Lp3RepeatableKeyboardCallback,
     keyboardOptionsFlow: StateFlow<KeyboardOptions>,
-    initialLayout: Layout = LowerCaseLayout,
+    initialLayout: Layout = EnQwerty.LowerCaseLayout,
 ): ViewModelProvider.Factory =
     object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DefaultLp3KeyboardViewModel(
+            return TrackerKeyboardViewModel(
                 callback,
                 keyboardOptionsFlow = keyboardOptionsFlow,
                 initialLayout = initialLayout,
                 optionsForLayout = {
-                    val showCloseButton = when (it) {
-                        EmojiLayout, is ExtendedCharKeyboard -> true
-                        CapsLockedLayout, LowerCaseLayout, NumberLayout, SymbolsLayout, UpperCaseLayout -> false
-                    }
+                    val showCloseButton = !it.isRootLayout
                     LayoutOptions(showCloseButton)
-                }
+                },
             ) as T
         }
 
@@ -281,6 +338,7 @@ private fun PreviewLightTextInputEditorDark() {
 fun defaultKeyboardOptions() = KeyboardOptions(
     defaultEmojis,
     displayReturn = true,
-    displayVoice = true,
-    enableKeyAnimation = true
+    displayVoice = false, // dictation not available in LP3 keyboard as of 0.0.19
+    enableKeyAnimation = true,
+    swipeEnabled = false
 )

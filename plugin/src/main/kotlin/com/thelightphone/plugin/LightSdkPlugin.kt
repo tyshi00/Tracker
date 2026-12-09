@@ -30,6 +30,8 @@ class LightSdkPlugin : Plugin<Project> {
             "org.unifiedpush.android:connector",
             "androidx.core:core-splashscreen",
             "com.thelightphone.lp3keyboard",
+            "com.github.lightphone:light-keyboard",
+            "com.github.lightphone.light-tool-manager",
             "androidx.room",
             "androidx.work",
             "androidx.startup",

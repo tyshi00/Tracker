@@ -17,4 +17,7 @@ object LightConstants {
 
     /** Binder transaction code for client -> server requests */
     const val TRANSACTION_REQUEST = 1
+
+    /** Authority suffix for the shared-files content provider (see LightFileShare). */
+    const val LIGHT_FILE_PROVIDER_AUTHORITY = "lightfileprovider"
 }

@@ -61,6 +61,7 @@ dependencies {
     api(libs.androidx.room.runtime)
     api(libs.androidx.room.ktx)
     implementation(libs.androidx.work.runtime)
+    api(libs.light.toolmanager.client)
     lintChecks(project(":lint-rules"))
 
     testImplementation(libs.kotlin.test)

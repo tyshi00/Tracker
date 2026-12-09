@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,11 +56,11 @@ class FlowPickerScreen(
                     FlowLevel.entries.forEach { option ->
                         LightText(
                             text = option.label,
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             lighten = option == currentFlow,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { goBack(option) }
+                                .lightClickable { goBack(option) }
                                 .padding(vertical = 0.75f.gridUnitsAsDp()),
                         )
                     }
@@ -102,11 +102,11 @@ class EnergyPickerScreen(
                     EnergyLevel.entries.forEach { option ->
                         LightText(
                             text = option.label,
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             lighten = option == currentEnergy,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { goBack(option) }
+                                .lightClickable { goBack(option) }
                                 .padding(vertical = 0.75f.gridUnitsAsDp()),
                         )
                     }

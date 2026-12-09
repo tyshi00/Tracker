@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -138,20 +138,8 @@ class WeightHistoryScreen(
                                 variant = LightTextVariant.Copy,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        navigateTo(
-                                            screenFactory = {
-                                                ConfirmResetScreen(
-                                                    it,
-                                                    "Delete this weight entry?",
-                                                    title = "Confirm deletion",
-                                                    confirmLabel = "DELETE",
-                                                )
-                                            },
-                                            resultCallback = { confirmed ->
-                                                if (confirmed == true) viewModel.deleteEntry(item.date)
-                                            },
-                                        )
+                                    .lightClickable {
+                                        navigateTo(screenFactory = { WeightEditScreen(it, repo, item.date) })
                                     },
                             )
                             if (index != state.entries.lastIndex) {

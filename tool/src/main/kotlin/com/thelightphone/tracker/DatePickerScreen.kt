@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,7 +90,7 @@ class DatePickerScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .clickable { displayedMonth = displayedMonth.minusMonths(1) }
+                                .lightClickable { displayedMonth = displayedMonth.minusMonths(1) }
                                 .padding(0.5f.gridUnitsAsDp()),
                         ) {
                             LightIcon(icon = LightIcons.BACK, size = 1.3f)
@@ -105,7 +105,7 @@ class DatePickerScreen(
 
                         Box(
                             modifier = Modifier
-                                .clickable(enabled = canGoForward) {
+                                .lightClickable(enabled = canGoForward) {
                                     displayedMonth = displayedMonth.plusMonths(1)
                                 }
                                 .padding(0.5f.gridUnitsAsDp()),
@@ -182,7 +182,7 @@ class DatePickerScreen(
                                                         it
                                                     }
                                                 }
-                                                .clickable(enabled = !isFuture) {
+                                                .lightClickable(enabled = !isFuture) {
                                                     goBack(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
                                                 },
                                             contentAlignment = Alignment.Center,

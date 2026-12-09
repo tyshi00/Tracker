@@ -20,13 +20,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Light's Tool Manager client library (backup/export support) is published here.
         maven {
-            name = "GitHubPackages-Keyboard"
-            url = uri("https://maven.pkg.github.com/lightphone/light-keyboard")
-            credentials {
-                username = ghUsername
-                password = ghPassword
-            }
+            name = "JitPack"
+            url = uri("https://jitpack.io")
         }
     }
 }

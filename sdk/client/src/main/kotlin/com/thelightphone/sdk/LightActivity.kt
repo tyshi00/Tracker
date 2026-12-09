@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.thelightphone.sdk.ui.LocalHapticsEnabled
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -133,14 +136,19 @@ class LightActivity internal constructor() : ComponentActivity() {
                         // each entry's state cached across such round trips, the
                         // same mechanism Navigation-Compose's NavHost uses.
                         saveableStateHolder.SaveableStateProvider(entry.id) {
+                            val hapticsEnabled by rememberHapticsEnabled().collectAsState()
                             val content: @Composable () -> Unit = { screen.Content() }
                             if (screen is ViewModelStoreOwner) {
                                 CompositionLocalProvider(
                                     LocalViewModelStoreOwner provides screen,
+                                    LocalHapticsEnabled provides hapticsEnabled,
                                     content = content,
                                 )
                             } else {
-                                content()
+                                CompositionLocalProvider(
+                                    LocalHapticsEnabled provides hapticsEnabled,
+                                    content = content,
+                                )
                             }
                         }
                     }
@@ -161,6 +169,7 @@ class LightActivity internal constructor() : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         currentScreen.value?.screen?.notifyAppPause()
+        LightSdkRegistry.entryPoint?.onToolBackground(SealedLightContext(this))
     }
 
     override fun onResume() {

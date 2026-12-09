@@ -53,15 +53,22 @@ class WaterViewModel(private val repo: TrackerRepository) : LightViewModel<Unit>
     // overwrite it with stale data.
     private val dbMutex = Mutex()
 
+    // The default unit is read once. Later onScreenShow calls (returning from the unit picker)
+    // must not reset the person's selection back to the default.
+    private var unitLoaded = false
+
     override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
         viewModelScope.launch(Dispatchers.IO) {
             dbMutex.withLock {
-                val unit = repo.getWaterUnit()
+                if (!unitLoaded) {
+                    val defaultUnit = repo.getWaterUnit()
+                    _state.value = _state.value.copy(selectedUnit = defaultUnit, defaultUnit = defaultUnit)
+                    unitLoaded = true
+                }
+                val unit = _state.value.selectedUnit
                 val weekMl = repo.getWeeklyWaterMl()
                 val monthMl = repo.getMonthlyWaterMl()
                 _state.value = _state.value.copy(
-                    selectedUnit = unit,
-                    defaultUnit = unit,
                     weeklyDisplay = "${WaterConversion.format(weekMl, unit)} ${unit.label}",
                     monthlyDisplay = "${WaterConversion.format(monthMl, unit)} ${unit.label}",
                 )

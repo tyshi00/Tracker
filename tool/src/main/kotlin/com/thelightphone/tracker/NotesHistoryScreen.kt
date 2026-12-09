@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -146,19 +146,7 @@ class NotesHistoryScreen(
                             NoteHistoryRow(
                                 item = item,
                                 onClick = {
-                                    navigateTo(
-                                        screenFactory = {
-                                            ConfirmResetScreen(
-                                                it,
-                                                "Delete this note?",
-                                                title = "Confirm deletion",
-                                                confirmLabel = "DELETE",
-                                            )
-                                        },
-                                        resultCallback = { confirmed ->
-                                            if (confirmed == true) viewModel.deleteEntry(item.id)
-                                        },
-                                    )
+                                    navigateTo(screenFactory = { NoteEditScreen(it, repo, item.id) })
                                 },
                             )
                             if (index != state.entries.lastIndex) {
@@ -179,7 +167,7 @@ private fun NoteHistoryRow(item: NoteHistoryItem, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .lightClickable(onClick = onClick),
     ) {
         LightText(
             text = item.dateDisplay,

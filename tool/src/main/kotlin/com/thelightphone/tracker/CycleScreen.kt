@@ -314,8 +314,7 @@ class CycleScreen(
                     // else in the app (one Save covers whatever's filled in,
                     // not just already-persisted fields).
                     if (state.endDate == null) {
-                        LightText(text = "Current cycle daily log", variant = LightTextVariant.Detail)
-                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
+                        SectionHeader("Current cycle daily log")
 
                         LightTextField(
                             label = "Date",

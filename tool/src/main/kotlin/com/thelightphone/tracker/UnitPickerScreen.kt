@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,11 +56,11 @@ class UnitPickerScreen(
                     WaterUnit.entries.forEach { unit ->
                         LightText(
                             text = unit.label,
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             lighten = unit == currentUnit,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { goBack(unit) }
+                                .lightClickable { goBack(unit) }
                                 .padding(vertical = 0.75f.gridUnitsAsDp()),
                         )
                     }

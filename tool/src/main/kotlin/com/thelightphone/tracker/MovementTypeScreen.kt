@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -132,7 +132,7 @@ class MovementTypeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleSteps() }
+                            .lightClickable { viewModel.toggleSteps() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -142,7 +142,7 @@ class MovementTypeScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Steps",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -150,7 +150,7 @@ class MovementTypeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleLaps() }
+                            .lightClickable { viewModel.toggleLaps() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -160,7 +160,7 @@ class MovementTypeScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Laps",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -168,7 +168,7 @@ class MovementTypeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleDistance() }
+                            .lightClickable { viewModel.toggleDistance() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -178,7 +178,7 @@ class MovementTypeScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Distance",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -186,7 +186,7 @@ class MovementTypeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleTime() }
+                            .lightClickable { viewModel.toggleTime() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -196,7 +196,7 @@ class MovementTypeScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Time",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }

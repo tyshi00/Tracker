@@ -67,9 +67,24 @@ sealed interface LightServiceMethod<TRequest, TResponse> {
         @Serializable
         data class Response(
             // "😅😅😅😅😅😅" -> keyboard will parse out emoji code points
-            val emojisAsString: String?,
-            val displayVoice: Boolean,
-            val enableKeyAnimation: Boolean
+            // Defaults: the LightOS server may omit fields (e.g. a null emojisAsString);
+            // without them decoding throws MissingFieldException and crashes the tool.
+            val emojisAsString: String? = null,
+            val displayVoice: Boolean = false,
+            val enableKeyAnimation: Boolean = false,
+            // optional for older sdk servers that omit this field
+            val swipeEnabled: Boolean? = null,
+        )
+    }
+
+    object GetUserPreferences : LightServiceMethod<Unit, GetUserPreferences.Response> {
+        override val id = "GetUserPreferences"
+        override val requestSerializer = serializer<Unit>()
+        override val responseSerializer = serializer<Response>()
+
+        @Serializable
+        data class Response(
+            val hapticsEnabled: Boolean,
         )
     }
 
@@ -107,6 +122,7 @@ val allMethods: Map<String, LightServiceMethod<*, *>> = listOf(
     LightServiceMethod.GetVersion,
     LightServiceMethod.SetRingtone,
     LightServiceMethod.GetKeyboardOptions,
+    LightServiceMethod.GetUserPreferences,
     LightServiceMethod.GetPermission,
     LightServiceMethod.RequestPermissionComponent,
 ).associateBy { it.id }

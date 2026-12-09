@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -146,19 +146,7 @@ class MoodHistoryScreen(
                             MoodHistoryRow(
                                 item = item,
                                 onClick = {
-                                    navigateTo(
-                                        screenFactory = {
-                                            ConfirmResetScreen(
-                                                it,
-                                                "Delete this mood entry?",
-                                                title = "Confirm deletion",
-                                                confirmLabel = "DELETE",
-                                            )
-                                        },
-                                        resultCallback = { confirmed ->
-                                            if (confirmed == true) viewModel.deleteEntry(item.id)
-                                        },
-                                    )
+                                    navigateTo(screenFactory = { MoodEditScreen(it, repo, item.id) })
                                 },
                             )
                             if (index != state.entries.lastIndex) {
@@ -179,7 +167,7 @@ private fun MoodHistoryRow(item: MoodHistoryItem, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .lightClickable(onClick = onClick),
     ) {
         LightText(
             text = if (item.duringCycle) "${item.dateDisplay} (during cycle)" else item.dateDisplay,

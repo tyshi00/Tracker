@@ -1,9 +1,10 @@
 [tool]
 id = "com.thelightphone.tracker"
 label = "Tracker"
-versionCode = 42
-versionName = "2.5.3"
+versionCode = 44
+versionName = "2.6.1"
 permissions = []
-# change if you run this on an LP3!
-# serverPackage = "com.lightos"
-serverPackage = "com.thelightphone.sdk.emulator"
+capabilities = ["tool-manager-provider"]
+# Real Light Phone III: com.lightos. SDK emulator: com.thelightphone.sdk.emulator
+serverPackage = "com.lightos"
+# serverPackage = "com.thelightphone.sdk.emulator"

@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,49 +41,50 @@ data class UnitsAndFormatsState(
     val distanceUnit: DistanceUnit = DistanceUnit.MILES,
     val dateFormat: DateFormat = DateFormat.MDY,
     val timeFormat: TimeFormat = TimeFormat.AM_PM,
+    // False until the saved choices are read, so placeholder defaults are never shown.
+    val loaded: Boolean = false,
 )
 
 class UnitsAndFormatsViewModel(private val repo: TrackerRepository) : LightViewModel<Unit>() {
     private val _state = MutableStateFlow(UnitsAndFormatsState())
     val state: StateFlow<UnitsAndFormatsState> = _state.asStateFlow()
 
+    private var loadedOnce = false
+
+    // Loads once. Returning from a picker triggers onScreenShow again; a second read there could
+    // race the write of the new choice and bring back the old value.
     override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
+        if (loadedOnce) return
+        loadedOnce = true
         viewModelScope.launch(Dispatchers.IO) {
             _state.value = UnitsAndFormatsState(
                 waterUnit = repo.getWaterUnit(),
                 distanceUnit = repo.getDistanceUnit(),
                 dateFormat = repo.getDateFormat(),
                 timeFormat = repo.getTimeFormat(),
+                loaded = true,
             )
         }
     }
 
     fun setWaterUnit(unit: WaterUnit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.setWaterUnit(unit)
-            _state.value = _state.value.copy(waterUnit = unit)
-        }
+        _state.value = _state.value.copy(waterUnit = unit)
+        viewModelScope.launch(Dispatchers.IO) { repo.setWaterUnit(unit) }
     }
 
     fun setDistanceUnit(unit: DistanceUnit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.setDistanceUnit(unit)
-            _state.value = _state.value.copy(distanceUnit = unit)
-        }
+        _state.value = _state.value.copy(distanceUnit = unit)
+        viewModelScope.launch(Dispatchers.IO) { repo.setDistanceUnit(unit) }
     }
 
     fun setDateFormat(format: DateFormat) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.setDateFormat(format)
-            _state.value = _state.value.copy(dateFormat = format)
-        }
+        _state.value = _state.value.copy(dateFormat = format)
+        viewModelScope.launch(Dispatchers.IO) { repo.setDateFormat(format) }
     }
 
     fun setTimeFormat(format: TimeFormat) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.setTimeFormat(format)
-            _state.value = _state.value.copy(timeFormat = format)
-        }
+        _state.value = _state.value.copy(timeFormat = format)
+        viewModelScope.launch(Dispatchers.IO) { repo.setTimeFormat(format) }
     }
 }
 
@@ -126,7 +127,7 @@ class UnitsAndFormatsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 navigateTo(
                                     screenFactory = { UnitPickerScreen(it, state.waterUnit) },
                                     resultCallback = { result ->
@@ -140,10 +141,10 @@ class UnitsAndFormatsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             LightText(
                                 text = "Default water unit",
-                                variant = LightTextVariant.Copy,
+                                variant = LightTextVariant.Heading,
                             )
                             LightText(
-                                text = state.waterUnit.label,
+                                text = if (state.loaded) state.waterUnit.label else "",
                                 variant = LightTextVariant.Fine,
                                 lighten = true,
                             )
@@ -153,7 +154,7 @@ class UnitsAndFormatsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 navigateTo(
                                     screenFactory = { DistanceUnitPickerScreen(it, state.distanceUnit) },
                                     resultCallback = { result ->
@@ -167,10 +168,10 @@ class UnitsAndFormatsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             LightText(
                                 text = "Default distance unit",
-                                variant = LightTextVariant.Copy,
+                                variant = LightTextVariant.Heading,
                             )
                             LightText(
-                                text = state.distanceUnit.label,
+                                text = if (state.loaded) state.distanceUnit.label else "",
                                 variant = LightTextVariant.Fine,
                                 lighten = true,
                             )
@@ -180,7 +181,7 @@ class UnitsAndFormatsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 navigateTo(
                                     screenFactory = { DateFormatPickerScreen(it, state.dateFormat) },
                                     resultCallback = { result ->
@@ -194,10 +195,10 @@ class UnitsAndFormatsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             LightText(
                                 text = "Default date format",
-                                variant = LightTextVariant.Copy,
+                                variant = LightTextVariant.Heading,
                             )
                             LightText(
-                                text = state.dateFormat.label,
+                                text = if (state.loaded) state.dateFormat.label else "",
                                 variant = LightTextVariant.Fine,
                                 lighten = true,
                             )
@@ -207,7 +208,7 @@ class UnitsAndFormatsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 navigateTo(
                                     screenFactory = { TimeFormatPickerScreen(it, state.timeFormat) },
                                     resultCallback = { result ->
@@ -221,10 +222,10 @@ class UnitsAndFormatsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             LightText(
                                 text = "Default time format",
-                                variant = LightTextVariant.Copy,
+                                variant = LightTextVariant.Heading,
                             )
                             LightText(
-                                text = state.timeFormat.label,
+                                text = if (state.loaded) state.timeFormat.label else "",
                                 variant = LightTextVariant.Fine,
                                 lighten = true,
                             )

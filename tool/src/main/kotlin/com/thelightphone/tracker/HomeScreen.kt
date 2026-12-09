@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private data class HomeTileSpec(
     val label: String,
@@ -62,7 +63,10 @@ data class HomeState(
     val notesDisplay: String = "",
 )
 
-class HomeViewModel(private val repo: TrackerRepository) : LightViewModel<Unit>() {
+class HomeViewModel(
+    private val repo: TrackerRepository,
+    private val fileShare: com.thelightphone.sdk.LightFileShare,
+) : LightViewModel<Unit>() {
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -71,8 +75,26 @@ class HomeViewModel(private val repo: TrackerRepository) : LightViewModel<Unit>(
         reload()
     }
 
+    /** One-tap backup from the Home bar; [onDone] runs on the main thread with success/failure. */
+    fun backupNow(onDone: (Boolean) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = try {
+                repo.exportBackup(fileShare, force = true)
+                true
+            } catch (e: Exception) {
+                false
+            }
+            withContext(Dispatchers.Main) { onDone(ok) }
+        }
+    }
+
     fun reload() {
         viewModelScope.launch(Dispatchers.IO) {
+            // Only actually restores anything the first time Home loads after a fresh
+            // install with no local data yet and a backup file left behind — see
+            // TrackerBackup.kt. A no-op every other time.
+            repo.importBackupIfNeeded(fileShare)
+
             val unit = repo.getWaterUnit()
             val invertColors = repo.getInvertColors()
             if (invertColors) LightThemeController.setLightTheme()
@@ -163,7 +185,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
     override val viewModelClass: Class<HomeViewModel>
         get() = HomeViewModel::class.java
 
-    override fun createViewModel() = HomeViewModel(repo)
+    override fun createViewModel() = HomeViewModel(repo, lightContext.fileShare)
 
     @Composable
     override fun Content() {
@@ -265,10 +287,14 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
                             icon = LightIcons.SETTINGS,
                             onClick = { navigateTo(screenFactory = { SettingsScreen(it, repo) }) },
                         ),
-                        null,
-                        null,
-                        null,
-                        null,
+                        LightBarButton.LightIcon(
+                            icon = LightIcons.BACKUP,
+                            onClick = {
+                                viewModel.backupNow { ok ->
+                                    navigateTo(screenFactory = { BackupDoneScreen(it, ok) })
+                                }
+                            },
+                        ),
                     ),
                 )
             }
@@ -286,7 +312,7 @@ private fun TrackerHomeItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .lightClickable(onClick = onClick)
             .padding(vertical = 0.5f.gridUnitsAsDp()),
     ) {
         // SDK Detail variant (20sp) — matches ic icon label usage in UiDemoIconsScreen

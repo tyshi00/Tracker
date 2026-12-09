@@ -118,6 +118,10 @@ class MovementHistoryScreen(
                         StatRow(label = "Previous month total", value = state.stepsPreviousMonth)
                         Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         StatRow(label = "Yearly avg (per month)", value = state.stepsYearlyAvg)
+                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
+                        ReviewLink(text = "Review Steps entries", onClick = {
+                            navigateTo(screenFactory = { DayTotalsReviewScreen(it, repo, DayTotalKind.STEPS) })
+                        })
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
                     }
 
@@ -127,6 +131,10 @@ class MovementHistoryScreen(
                         StatRow(label = "Previous month total", value = state.lapsPreviousMonth)
                         Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         StatRow(label = "Yearly avg (per month)", value = state.lapsYearlyAvg)
+                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
+                        ReviewLink(text = "Review Laps entries", onClick = {
+                            navigateTo(screenFactory = { DayTotalsReviewScreen(it, repo, DayTotalKind.LAPS) })
+                        })
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
                     }
 
@@ -142,6 +150,10 @@ class MovementHistoryScreen(
                             label = "Yearly avg (per month)",
                             value = "${state.distanceYearlyAvg} ${state.distanceUnit.label}",
                         )
+                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
+                        ReviewLink(text = "Review Distance entries", onClick = {
+                            navigateTo(screenFactory = { DayTotalsReviewScreen(it, repo, DayTotalKind.DISTANCE) })
+                        })
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
                     }
 
@@ -151,6 +163,10 @@ class MovementHistoryScreen(
                         StatRow(label = "Previous month total", value = state.timePreviousMonth)
                         Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         StatRow(label = "Yearly avg (per month)", value = state.timeYearlyAvg)
+                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
+                        ReviewLink(text = "Review Time entries", onClick = {
+                            navigateTo(screenFactory = { DayTotalsReviewScreen(it, repo, DayTotalKind.TIME) })
+                        })
                     }
                 }
 

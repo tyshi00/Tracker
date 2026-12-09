@@ -1110,4 +1110,207 @@ class TrackerRepository(private val db: TrackerDatabase) {
         db.moodDao().resetAll()
         db.noteDao().resetAll()
     }
+
+    // ── Backup / restore ──────────────────────────────────────────────────────
+    // See TrackerBackup.kt for TrackerBackupData and the shared-file plumbing.
+
+    suspend fun snapshotForBackup(): TrackerBackupData = TrackerBackupData(
+        water = db.waterDao().getAll(),
+        steps = db.stepDao().getAll(),
+        laps = db.lapDao().getAll(),
+        distance = db.distanceDao().getAll(),
+        time = db.timeDao().getAll(),
+        sleep = db.sleepDao().getAll(),
+        cycles = db.cycleDao().getAll(),
+        cycleDaily = db.cycleDailyDao().getAll(),
+        weight = db.weightDao().getAll(),
+        startingWeight = db.startingWeightDao().get(),
+        moods = db.moodDao().getAll(),
+        notes = db.noteDao().getAll(),
+        preferences = db.preferenceDao().getAll(),
+    )
+
+    /** True if there's any user data at all — used to decide whether a restore is safe to run. */
+    suspend fun hasAnyData(): Boolean =
+        db.waterDao().getAll().isNotEmpty() ||
+            db.stepDao().getAll().isNotEmpty() ||
+            db.lapDao().getAll().isNotEmpty() ||
+            db.distanceDao().getAll().isNotEmpty() ||
+            db.timeDao().getAll().isNotEmpty() ||
+            db.sleepDao().getAll().isNotEmpty() ||
+            db.cycleDao().getAll().isNotEmpty() ||
+            db.weightDao().getAll().isNotEmpty() ||
+            db.moodDao().getAll().isNotEmpty() ||
+            db.noteDao().getAll().isNotEmpty()
+
+    suspend fun restoreFromBackup(snapshot: TrackerBackupData) {
+        db.waterDao().insertAll(snapshot.water)
+        db.stepDao().insertAll(snapshot.steps)
+        db.lapDao().insertAll(snapshot.laps)
+        db.distanceDao().insertAll(snapshot.distance)
+        db.timeDao().insertAll(snapshot.time)
+        db.sleepDao().insertAll(snapshot.sleep)
+        db.cycleDao().insertAll(snapshot.cycles)
+        db.cycleDailyDao().insertAll(snapshot.cycleDaily)
+        db.weightDao().insertAll(snapshot.weight)
+        snapshot.startingWeight?.let { db.startingWeightDao().set(it) }
+        db.moodDao().insertAll(snapshot.moods)
+        db.noteDao().insertAll(snapshot.notes)
+        db.preferenceDao().insertAll(snapshot.preferences)
+    }
+
+    // ── Review / edit support ─────────────────────────────────────────────────
+    // Water and the four Movement categories keep ONE running total per day (not
+    // separate entries), so reviewing them means listing days. Everything else
+    // is a list of individual entries.
+
+    /** Days with a non-zero total for [kind], newest first. Raw units: ml, count, count, meters, minutes. */
+    suspend fun getDayTotals(kind: DayTotalKind): List<Pair<String, Double>> {
+        val all: List<Pair<String, Double>> = when (kind) {
+            DayTotalKind.WATER -> db.waterDao().getAll().map { it.date to it.totalMl }
+            DayTotalKind.STEPS -> db.stepDao().getAll().map { it.date to it.totalSteps.toDouble() }
+            DayTotalKind.LAPS -> db.lapDao().getAll().map { it.date to it.totalLaps.toDouble() }
+            DayTotalKind.DISTANCE -> db.distanceDao().getAll().map { it.date to it.totalMeters }
+            DayTotalKind.TIME -> db.timeDao().getAll().map { it.date to it.totalMinutes.toDouble() }
+        }
+        return all.filter { it.second > 0.0 }.sortedByDescending { it.first }
+    }
+
+    suspend fun getDayTotal(kind: DayTotalKind, date: String): Double = when (kind) {
+        DayTotalKind.WATER -> db.waterDao().getForDate(date)?.totalMl ?: 0.0
+        DayTotalKind.STEPS -> (db.stepDao().getForDate(date)?.totalSteps ?: 0).toDouble()
+        DayTotalKind.LAPS -> (db.lapDao().getForDate(date)?.totalLaps ?: 0).toDouble()
+        DayTotalKind.DISTANCE -> db.distanceDao().getForDate(date)?.totalMeters ?: 0.0
+        DayTotalKind.TIME -> (db.timeDao().getForDate(date)?.totalMinutes ?: 0).toDouble()
+    }
+
+    /** Replaces (not adds to) the day's total, in raw units. */
+    suspend fun setDayTotal(kind: DayTotalKind, date: String, value: Double) {
+        when (kind) {
+            DayTotalKind.WATER -> db.waterDao().upsert(WaterEntry(date = date, totalMl = value))
+            DayTotalKind.STEPS -> db.stepDao().upsert(StepEntry(date = date, totalSteps = Math.round(value).toInt()))
+            DayTotalKind.LAPS -> db.lapDao().upsert(LapEntry(date = date, totalLaps = Math.round(value).toInt()))
+            DayTotalKind.DISTANCE -> db.distanceDao().upsert(DistanceEntry(date = date, totalMeters = value))
+            DayTotalKind.TIME -> db.timeDao().upsert(TimeEntry(date = date, totalMinutes = Math.round(value).toInt()))
+        }
+    }
+
+    suspend fun deleteDayTotal(kind: DayTotalKind, date: String) {
+        when (kind) {
+            DayTotalKind.WATER -> db.waterDao().deleteForDate(date)
+            DayTotalKind.STEPS -> db.stepDao().deleteForDate(date)
+            DayTotalKind.LAPS -> db.lapDao().deleteForDate(date)
+            DayTotalKind.DISTANCE -> db.distanceDao().deleteForDate(date)
+            DayTotalKind.TIME -> db.timeDao().deleteForDate(date)
+        }
+    }
+
+    suspend fun getSleepEntry(id: Long): SleepEntry? = db.sleepDao().getById(id)
+
+    /** Rewrites a sleep entry; a null wake side leaves it "in progress" with no duration. */
+    suspend fun updateSleepEntry(
+        id: Long,
+        bedDate: String,
+        bedTimeMinutes: Int,
+        wakeDate: String?,
+        wakeTimeMinutes: Int?,
+    ) {
+        val duration = if (wakeDate != null && wakeTimeMinutes != null) {
+            computeSleepDurationMinutes(bedDate, bedTimeMinutes, wakeDate, wakeTimeMinutes).coerceAtLeast(0)
+        } else {
+            null
+        }
+        db.sleepDao().update(
+            SleepEntry(
+                id = id,
+                bedDate = bedDate,
+                bedTimeMinutes = bedTimeMinutes,
+                wakeDate = wakeDate,
+                wakeTimeMinutes = wakeTimeMinutes,
+                durationMinutes = duration,
+            ),
+        )
+    }
+
+    suspend fun getMoodEntry(id: Long): MoodEntry? = db.moodDao().getById(id)
+
+    suspend fun updateMoodEntry(id: Long, date: String, moods: List<Mood>, notes: String?) {
+        db.moodDao().update(
+            MoodEntry(id = id, date = date, moods = encodeMoods(moods), notes = notes?.takeIf { it.isNotBlank() }),
+        )
+    }
+
+    suspend fun getNoteEntry(id: Long): NoteEntry? = db.noteDao().getById(id)
+
+    suspend fun updateNoteEntry(id: Long, date: String, note: String) {
+        db.noteDao().update(NoteEntry(id = id, date = date, note = note))
+    }
+
+    suspend fun getWeightEntry(date: String): WeightEntry? = db.weightDao().getForDate(date)
+
+    suspend fun getCycleEntry(id: Long): CycleEntry? = db.cycleDao().getById(id)
+
+    suspend fun getDailyCycleEntry(id: Long): CycleDailyEntry? = db.cycleDailyDao().getById(id)
+
+    /**
+     * Rewrites one cycle day, including its date. Unlike [saveDailyCycleEntry], null fields are
+     * cleared, not preserved. Returns false (and changes nothing) when the new date already has
+     * another entry in the same cycle.
+     */
+    suspend fun updateDailyCycleEntry(
+        id: Long,
+        date: String,
+        flow: FlowLevel?,
+        energy: EnergyLevel?,
+        moods: List<Mood>,
+    ): Boolean {
+        val existing = db.cycleDailyDao().getById(id) ?: return true
+        val clash = db.cycleDailyDao().getForCycleAndDate(existing.cycleId, date)
+        if (clash != null && clash.id != id) return false
+        db.cycleDailyDao().update(
+            existing.copy(
+                date = date,
+                flow = flow?.name,
+                energy = energy?.name,
+                moods = if (moods.isNotEmpty()) encodeMoods(moods) else null,
+            ),
+        )
+        return true
+    }
+
+    /** Adds a day to a cycle. Returns false when that date already has an entry in the cycle. */
+    suspend fun addDailyCycleEntry(
+        cycleId: Long,
+        date: String,
+        flow: FlowLevel?,
+        energy: EnergyLevel?,
+        moods: List<Mood>,
+    ): Boolean {
+        if (db.cycleDailyDao().getForCycleAndDate(cycleId, date) != null) return false
+        db.cycleDailyDao().insert(
+            CycleDailyEntry(
+                cycleId = cycleId,
+                date = date,
+                flow = flow?.name,
+                energy = energy?.name,
+                moods = if (moods.isNotEmpty()) encodeMoods(moods) else null,
+            ),
+        )
+        return true
+    }
+}
+
+/** What a "Review entries" list shows: one running total per day. */
+enum class DayTotalKind(val label: String) {
+    WATER("Water"),
+    STEPS("Steps"),
+    LAPS("Laps"),
+    DISTANCE("Distance"),
+    TIME("Time"),
+}
+
+/** A plain, locale-independent, re-parseable number (no thousands separators), up to 2 decimals. */
+fun plainNumber(value: Double): String {
+    val text = String.format(Locale.US, "%.2f", value).trimEnd('0').trimEnd('.')
+    return text.ifEmpty { "0" }
 }

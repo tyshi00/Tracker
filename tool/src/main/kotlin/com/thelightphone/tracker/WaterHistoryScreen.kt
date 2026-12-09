@@ -92,6 +92,10 @@ class WaterHistoryScreen(
                     StatRow(label = "Previous month total", value = state.previousMonthDisplay)
                     Spacer(modifier = Modifier.height(1f.gridUnitsAsDp()))
                     StatRow(label = "Yearly avg (per month)", value = state.yearlyAverageDisplay)
+                    Spacer(modifier = Modifier.height(1f.gridUnitsAsDp()))
+                    ReviewLink(text = "Review entries", onClick = {
+                        navigateTo(screenFactory = { DayTotalsReviewScreen(it, repo, DayTotalKind.WATER) })
+                    })
                 }
 
                 LightBottomBar(items = listOf())

@@ -9,33 +9,39 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import kotlinx.serialization.Serializable
 
 // ── Entities ─────────────────────────────────────────────────────────────────
 
+@Serializable
 @Entity(tableName = "water_entries")
 data class WaterEntry(
     @PrimaryKey val date: String, // YYYY-MM-DD
     val totalMl: Double = 0.0,
 )
 
+@Serializable
 @Entity(tableName = "step_entries")
 data class StepEntry(
     @PrimaryKey val date: String,
     val totalSteps: Int = 0,
 )
 
+@Serializable
 @Entity(tableName = "lap_entries")
 data class LapEntry(
     @PrimaryKey val date: String,
     val totalLaps: Int = 0,
 )
 
+@Serializable
 @Entity(tableName = "distance_entries")
 data class DistanceEntry(
     @PrimaryKey val date: String,
     val totalMeters: Double = 0.0,
 )
 
+@Serializable
 @Entity(tableName = "time_entries")
 data class TimeEntry(
     @PrimaryKey val date: String,
@@ -48,6 +54,7 @@ data class TimeEntry(
  * calendar dates. Multiple sessions per night are allowed (e.g. a nap),
  * same reasoning as Cycle/Mood.
  */
+@Serializable
 @Entity(tableName = "sleep_entries")
 data class SleepEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -60,6 +67,7 @@ data class SleepEntry(
     val durationMinutes: Int? = null, // precomputed once both sides are known
 )
 
+@Serializable
 @Entity(tableName = "cycle_entries")
 data class CycleEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -75,6 +83,7 @@ data class CycleEntry(
  * off — when it's on, Cycle links to it instead rather than storing
  * anything here (see CycleScreen).
  */
+@Serializable
 @Entity(tableName = "cycle_daily_entries")
 data class CycleDailyEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -85,6 +94,7 @@ data class CycleDailyEntry(
     val moods: String? = null, // comma-joined Mood.name values, up to 5
 )
 
+@Serializable
 @Entity(tableName = "weight_entries")
 data class WeightEntry(
     @PrimaryKey val date: String, // YYYY-MM-DD — one reading per day, like water/steps/sleep
@@ -92,6 +102,7 @@ data class WeightEntry(
 )
 
 /** Singleton row (id is always 0) holding the one-time starting weight reference point. */
+@Serializable
 @Entity(tableName = "starting_weight")
 data class StartingWeightEntry(
     @PrimaryKey val id: Int = 0,
@@ -100,6 +111,7 @@ data class StartingWeightEntry(
 )
 
 /** Multiple entries per day are allowed, like cycles — mood can shift through the day. */
+@Serializable
 @Entity(tableName = "mood_entries")
 data class MoodEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -109,6 +121,7 @@ data class MoodEntry(
 )
 
 /** Multiple entries per day are allowed, same reasoning as Mood — a person may want to log more than once in a day. */
+@Serializable
 @Entity(tableName = "note_entries")
 data class NoteEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -116,6 +129,7 @@ data class NoteEntry(
     val note: String,
 )
 
+@Serializable
 @Entity(tableName = "preferences")
 data class PreferenceEntry(
     @PrimaryKey val key: String,
@@ -140,6 +154,15 @@ interface WaterDao {
 
     @Query("UPDATE water_entries SET totalMl = 0")
     suspend fun resetAll()
+
+    @Query("DELETE FROM water_entries WHERE date = :date")
+    suspend fun deleteForDate(date: String)
+
+    @Query("SELECT * FROM water_entries")
+    suspend fun getAll(): List<WaterEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<WaterEntry>)
 }
 
 @Dao
@@ -158,6 +181,15 @@ interface StepDao {
 
     @Query("UPDATE step_entries SET totalSteps = 0")
     suspend fun resetAll()
+
+    @Query("DELETE FROM step_entries WHERE date = :date")
+    suspend fun deleteForDate(date: String)
+
+    @Query("SELECT * FROM step_entries")
+    suspend fun getAll(): List<StepEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<StepEntry>)
 }
 
 @Dao
@@ -176,6 +208,15 @@ interface LapDao {
 
     @Query("UPDATE lap_entries SET totalLaps = 0")
     suspend fun resetAll()
+
+    @Query("DELETE FROM lap_entries WHERE date = :date")
+    suspend fun deleteForDate(date: String)
+
+    @Query("SELECT * FROM lap_entries")
+    suspend fun getAll(): List<LapEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<LapEntry>)
 }
 
 @Dao
@@ -194,6 +235,15 @@ interface DistanceDao {
 
     @Query("UPDATE distance_entries SET totalMeters = 0")
     suspend fun resetAll()
+
+    @Query("DELETE FROM distance_entries WHERE date = :date")
+    suspend fun deleteForDate(date: String)
+
+    @Query("SELECT * FROM distance_entries")
+    suspend fun getAll(): List<DistanceEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<DistanceEntry>)
 }
 
 @Dao
@@ -212,6 +262,15 @@ interface TimeDao {
 
     @Query("UPDATE time_entries SET totalMinutes = 0")
     suspend fun resetAll()
+
+    @Query("DELETE FROM time_entries WHERE date = :date")
+    suspend fun deleteForDate(date: String)
+
+    @Query("SELECT * FROM time_entries")
+    suspend fun getAll(): List<TimeEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<TimeEntry>)
 }
 
 @Dao
@@ -249,6 +308,15 @@ interface SleepDao {
 
     @Query("DELETE FROM sleep_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM sleep_entries WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): SleepEntry?
+
+    @Query("SELECT * FROM sleep_entries")
+    suspend fun getAll(): List<SleepEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<SleepEntry>)
 }
 
 @Dao
@@ -258,6 +326,12 @@ interface PreferenceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun set(entry: PreferenceEntry)
+
+    @Query("SELECT * FROM preferences")
+    suspend fun getAll(): List<PreferenceEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<PreferenceEntry>)
 }
 
 @Dao
@@ -279,6 +353,15 @@ interface CycleDao {
 
     @Query("DELETE FROM cycle_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM cycle_entries WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CycleEntry?
+
+    @Query("SELECT * FROM cycle_entries")
+    suspend fun getAll(): List<CycleEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<CycleEntry>)
 }
 
 @Dao
@@ -303,6 +386,15 @@ interface CycleDailyDao {
 
     @Query("DELETE FROM cycle_daily_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM cycle_daily_entries WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): CycleDailyEntry?
+
+    @Query("SELECT * FROM cycle_daily_entries")
+    suspend fun getAll(): List<CycleDailyEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<CycleDailyEntry>)
 }
 
 @Dao
@@ -324,6 +416,12 @@ interface WeightDao {
 
     @Query("DELETE FROM weight_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM weight_entries")
+    suspend fun getAll(): List<WeightEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<WeightEntry>)
 }
 
 @Dao
@@ -360,6 +458,18 @@ interface MoodDao {
 
     @Query("DELETE FROM mood_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM mood_entries WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): MoodEntry?
+
+    @Update
+    suspend fun update(entry: MoodEntry)
+
+    @Query("SELECT * FROM mood_entries")
+    suspend fun getAll(): List<MoodEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<MoodEntry>)
 }
 
 @Dao
@@ -378,6 +488,18 @@ interface NoteDao {
 
     @Query("DELETE FROM note_entries")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM note_entries WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): NoteEntry?
+
+    @Update
+    suspend fun update(entry: NoteEntry)
+
+    @Query("SELECT * FROM note_entries")
+    suspend fun getAll(): List<NoteEntry>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<NoteEntry>)
 }
 
 // ── Database ──────────────────────────────────────────────────────────────────

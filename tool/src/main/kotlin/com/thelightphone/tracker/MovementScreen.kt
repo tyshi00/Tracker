@@ -270,8 +270,6 @@ class MovementScreen(
 
                     if (state.stepsVisible) {
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
-                        LightText(text = "Steps", variant = LightTextVariant.Detail)
-                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         LightTextField(
                             label = "Steps",
                             value = state.stepsValue,
@@ -294,8 +292,6 @@ class MovementScreen(
 
                     if (state.lapsVisible) {
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
-                        LightText(text = "Laps", variant = LightTextVariant.Detail)
-                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         LightTextField(
                             label = "Laps",
                             value = state.lapsValue,
@@ -318,8 +314,6 @@ class MovementScreen(
 
                     if (state.distanceVisible) {
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
-                        LightText(text = "Distance", variant = LightTextVariant.Detail)
-                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             LightTextField(
                                 label = "Distance",
@@ -372,11 +366,9 @@ class MovementScreen(
 
                     if (state.timeVisible) {
                         Spacer(modifier = Modifier.height(2f.gridUnitsAsDp()))
-                        LightText(text = "Time", variant = LightTextVariant.Detail)
-                        Spacer(modifier = Modifier.height(0.5f.gridUnitsAsDp()))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             LightTextField(
-                                label = "Hours",
+                                label = "Time: Hours",
                                 value = state.timeHours,
                                 placeholder = "0",
                                 onClick = {
@@ -393,7 +385,7 @@ class MovementScreen(
                             )
                             Spacer(modifier = Modifier.weight(0.2f))
                             LightTextField(
-                                label = "Minutes",
+                                label = "Time: Minutes",
                                 value = state.timeMinutes,
                                 placeholder = "0",
                                 onClick = {

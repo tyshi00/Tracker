@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -150,12 +150,6 @@ class SettingsViewModel(private val repo: TrackerRepository) : LightViewModel<Un
             _state.value = _state.value.copy(moodTrackingEnabled = newValue)
         }
     }
-
-    fun resetAll() {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.resetAll()
-        }
-    }
 }
 
 class SettingsScreen(
@@ -198,7 +192,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleInvertColors() }
+                            .lightClickable { viewModel.toggleInvertColors() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -212,7 +206,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Invert colors",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -225,7 +219,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleWaterTracking() }
+                            .lightClickable { viewModel.toggleWaterTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -235,7 +229,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track water",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -249,7 +243,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 val turningOn = !state.movementTrackingEnabled
                                 viewModel.toggleMovementTracking()
                                 if (turningOn) {
@@ -276,7 +270,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track movement",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -288,7 +282,7 @@ class SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .lightClickable {
                                     navigateTo(
                                         screenFactory = {
                                             MovementCategoryPickerScreen(
@@ -312,7 +306,7 @@ class SettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 LightText(
                                     text = "Displayed primary movement",
-                                    variant = LightTextVariant.Copy,
+                                    variant = LightTextVariant.Heading,
                                 )
                                 LightText(
                                     text = state.primaryMovementCategory.label,
@@ -328,7 +322,7 @@ class SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .lightClickable {
                                     navigateTo(screenFactory = { MovementTypeScreen(it, repo) })
                                 }
                                 .padding(
@@ -340,7 +334,7 @@ class SettingsScreen(
                         ) {
                             LightText(
                                 text = "Movement Type",
-                                variant = LightTextVariant.Copy,
+                                variant = LightTextVariant.Heading,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -349,7 +343,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleSleepTracking() }
+                            .lightClickable { viewModel.toggleSleepTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -359,7 +353,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track sleep",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -369,7 +363,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleMoodTracking() }
+                            .lightClickable { viewModel.toggleMoodTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -379,7 +373,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track mood",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -390,7 +384,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleWeightTracking() }
+                            .lightClickable { viewModel.toggleWeightTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -400,7 +394,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track weight",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -411,7 +405,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleCycleTracking() }
+                            .lightClickable { viewModel.toggleCycleTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -421,7 +415,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track menstrual cycle",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -432,7 +426,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.toggleNotesTracking() }
+                            .lightClickable { viewModel.toggleNotesTracking() }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -442,7 +436,7 @@ class SettingsScreen(
                         Spacer(modifier = Modifier.width(1f.gridUnitsAsDp()))
                         LightText(
                             text = "Track notes",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -453,7 +447,7 @@ class SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .lightClickable {
                                 navigateTo(screenFactory = { UnitsAndFormatsScreen(it, repo) })
                             }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
@@ -461,33 +455,27 @@ class SettingsScreen(
                     ) {
                         LightText(
                             text = "Units & Formats",
-                            variant = LightTextVariant.Copy,
+                            variant = LightTextVariant.Heading,
                             modifier = Modifier.weight(1f),
                         )
                     }
 
-                    // Reset all data
-                    LightText(
-                        text = "Reset all data",
-                        variant = LightTextVariant.Copy,
-                        lighten = true,
+                    // Data Management — export/restore/reset live on their own screen.
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                navigateTo(
-                                    screenFactory = {
-                                        ConfirmResetScreen(
-                                            it,
-                                            "Reset all data? This will permanently clear all water, step, and sleep data.",
-                                        )
-                                    },
-                                    resultCallback = { confirmed ->
-                                        if (confirmed == true) viewModel.resetAll()
-                                    },
-                                )
+                            .lightClickable {
+                                navigateTo(screenFactory = { DataManagementScreen(it, repo) })
                             }
                             .padding(vertical = 0.75f.gridUnitsAsDp()),
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LightText(
+                            text = "Data Management",
+                            variant = LightTextVariant.Heading,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
 
                 LightBottomBar(items = listOf())

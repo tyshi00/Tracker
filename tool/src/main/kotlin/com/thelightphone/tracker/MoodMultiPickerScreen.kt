@@ -1,7 +1,7 @@
 package com.thelightphone.tracker
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.thelightphone.sdk.ui.lightClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +79,7 @@ class MoodMultiPickerScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .lightClickable {
                                     expandedCategories = if (isExpanded) {
                                         expandedCategories - category
                                     } else {
@@ -108,11 +108,11 @@ class MoodMultiPickerScreen(
 
                                 LightText(
                                     text = option.label,
-                                    variant = LightTextVariant.Copy,
+                                    variant = LightTextVariant.Heading,
                                     lighten = isSelected,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable(enabled = canToggle) {
+                                        .lightClickable(enabled = canToggle) {
                                             selected = if (isSelected) selected - option else selected + option
                                         }
                                         .padding(

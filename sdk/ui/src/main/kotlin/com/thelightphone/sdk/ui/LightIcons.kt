@@ -37,6 +37,11 @@ object LightIcons {
         darkModeResource = R.drawable.ic_audio_message_white,
         lightModeResource = R.drawable.ic_audio_message_black
     )
+    object BACKUP : LightIconConfiguration(
+        name = "backup",
+        darkModeResource = R.drawable.ic_backup_white,
+        lightModeResource = R.drawable.ic_backup_black
+    )
     object BACK : LightIconConfiguration(
         name = "back",
         darkModeResource = R.drawable.ic_back_white,
